@@ -1,0 +1,1496 @@
+﻿<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHYSICS PRO §17 — BY AIARU</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root{
+ --ink:#193549;--muted:#527185;--green:#138e81;
+ --blue:#297ec1;--border:#d6e8ee;--scale:1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+ margin:0;color:var(--ink);
+ font-family:Manrope,"Segoe UI",Arial,sans-serif;
+ background:linear-gradient(125deg,#e8f8ff,#edfff3 55%,#f8efff);
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.28}
+p,li{line-height:1.8}
+button:focus-visible,input:focus-visible,select:focus-visible{
+ outline:3px solid #3a9ed3;outline-offset:2px
+}
+
+/* СОЛ ЖАҚ ПАНЕЛЬ */
+.sidebar{
+ width:292px;position:fixed;inset:0 auto 0 0;
+ z-index:40;background:#fffffffa;
+ border-right:1px solid var(--border);
+ padding:16px;overflow-y:auto;
+ display:flex;flex-direction:column;gap:9px;
+ transition:transform .22s;
+}
+.sidebar h2{font-size:26px;margin:7px 0;color:#187f89}
+.sidebar small{font-size:12px;color:#7896a3}
+.sidebar nav{display:grid;gap:5px;margin:8px 0}
+.sidebar nav button{
+ padding:13px;border:0;border-radius:12px;
+ text-align:left;background:transparent;
+ color:#486879;font-size:14px;font-weight:800;
+}
+.sidebar nav button.active{
+ background:linear-gradient(90deg,#d8f5e8,#e2f0ff);
+ border-left:4px solid #169c87;color:#127f77;
+}
+.side-button{
+ width:100%;padding:12px;border-radius:11px;
+ border:1px solid #cbe3e6;background:#eaf6f7;
+ color:#255e75;font-size:13px;font-weight:800;
+ text-align:left;
+}
+.side-button.main-button{
+ background:linear-gradient(100deg,#138c7c,#297dc1);
+ color:white;border:0;
+}
+.side-bottom{display:grid;gap:8px;margin-top:auto}
+#zoom{width:100%;accent-color:var(--green)}
+.author{text-align:center;font-weight:800;letter-spacing:2px;color:#7797a2}
+.main{margin-left:292px;min-height:100vh;transition:margin-left .22s}
+body.panel-hidden .sidebar{transform:translateX(-110%)}
+body.panel-hidden .main{margin-left:0}
+#restorePanel{
+ display:none;position:fixed;top:15px;left:15px;
+ z-index:70;border:0;border-radius:12px;
+ background:#168d84;color:white;font-size:20px;
+ padding:9px 15px;
+}
+body.panel-hidden #restorePanel{display:block}
+body.panel-hidden .top{padding-left:75px}
+
+/* ЖОҒАРҒЫ БӨЛІК */
+.top{
+ display:flex;align-items:center;gap:12px;
+ min-height:72px;padding:12px 26px;
+ position:sticky;top:0;z-index:20;
+ background:#ffffffeb;border-bottom:1px solid var(--border);
+}
+.top strong{font-size:18px;color:#15867e}
+.top-right{display:flex;gap:9px;margin-left:auto}
+.clock,.timer{
+ background:white;border:1px solid #cde3eb;
+ border-radius:11px;padding:10px 14px;
+ font-weight:800;font-size:17px;white-space:nowrap;
+}
+.timer{color:#168775}
+.clock{color:#2d79b5}
+.progress{height:5px;background:#e2edef;position:sticky;top:72px;z-index:19}
+.progress div{
+ height:100%;background:linear-gradient(90deg,#14a58c,#4fa4e1);
+ transition:width .2s;
+}
+
+/* САБАҚ БЕТТЕРІ */
+.slide{
+ width:min(1200px,95%);margin:26px auto 40px;
+ font-size:calc(24px * var(--scale));
+}
+.slide h1{font-size:2em;margin:12px 0 25px}
+.slide h2{font-size:1.45em;margin:0 0 18px}
+.slide h3{font-size:1.15em}
+.slide p{line-height:1.75}
+.muted{color:var(--muted)}
+.eyebrow{
+ display:inline-block;padding:8px 14px;border-radius:100px;
+ background:#dbf5eb;color:#138978;
+ font-size:.66em;font-weight:800;
+}
+.card{
+ background:#ffffffed;border:1px solid white;
+ border-radius:23px;padding:29px;margin:20px 0;
+ box-shadow:0 12px 35px #205f7d13;
+ min-width:0;
+}
+.hero{background:linear-gradient(115deg,#e0f4ff,#e4f9ed,#f4eeff);padding:42px}
+.green{background:linear-gradient(130deg,#e4f9ed,#fff)}
+.blue{background:linear-gradient(130deg,#e5f3ff,#fff)}
+.peach{background:linear-gradient(130deg,#fff0e3,#fff)}
+.note{
+ background:#fff8e5;border-left:5px solid #e9b24f;
+ padding:19px 22px;border-radius:0 14px 14px 0;
+ margin:18px 0;
+}
+.chips,.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.chip{
+ border-radius:30px;background:white;border:1px solid #d7e8ed;
+ padding:8px 14px;font-size:.78em;font-weight:800;
+}
+.action{
+ border:1px solid #cde1e6;background:#e7f5f7;
+ border-radius:12px;padding:13px 20px;
+ font-size:.85em;font-weight:800;color:#22677e;
+}
+.action.primary{background:linear-gradient(100deg,#158f81,#267cbc);color:white;border:0}
+.action:hover:not(:disabled){filter:brightness(.96)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid .card{margin:0}
+.plan{
+ display:grid;grid-template-columns:125px 1fr;
+ gap:16px;padding:15px 0;border-bottom:1px solid #e2edf0;
+}
+.plan b{color:#148a79}
+
+/* ДӘПТЕРДЕГІ МАТЕМАТИКАЛЫҚ ФОРМУЛАЛАР */
+.math{
+ display:block;text-align:center;
+ font-family:"Cambria Math","STIX Two Math",Georgia,serif;
+ font-size:1.6em;font-weight:500;line-height:1.4;
+ color:#175e9c;white-space:normal;
+ overflow-wrap:anywhere;
+}
+.formula-box{
+ background:linear-gradient(100deg,#e5f3ff,#f0fafc);
+ padding:23px 12px;border-radius:17px;
+ margin:20px 0;overflow-x:auto;
+}
+.math-inline{
+ font-family:"Cambria Math",Georgia,serif;
+ font-size:1.24em;color:#175e9c;white-space:nowrap;
+}
+.frac{
+ display:inline-flex;flex-direction:column;
+ vertical-align:middle;text-align:center;
+ align-items:stretch;line-height:1.18;
+ margin:0 .14em;white-space:nowrap;
+ font-size:.86em;
+}
+.frac .num{
+ display:block;border-bottom:2px solid currentColor;
+ padding:0 .22em .10em;
+}
+.frac .den{display:block;padding:.10em .22em 0}
+.math sup,.math-inline sup{font-size:.62em;vertical-align:super}
+.math sub,.math-inline sub{font-size:.62em;vertical-align:sub}
+.math .times{padding:0 .08em}
+.answer{
+ margin-top:20px;background:#e3f8ed;
+ border:2px solid #b9e6cc;padding:23px;border-radius:17px;
+}
+.answer h3{color:#137965}
+.answer .formula-box{background:white}
+.problem{margin:24px 0}
+.problem p{margin:10px 0}
+.answer-toggle{margin-top:15px}
+
+/* СУРЕТТЕР МЕН СЫЗБАЛАР — ЖЕКЕ ҚАТАРДА */
+.figure{
+ width:100%;margin:24px 0;padding:19px;
+ border-radius:22px;background:white;
+ border:1px solid #d4e8eb;
+ box-shadow:0 10px 26px #205f7d12;
+}
+.figure svg{display:block;width:100%;height:auto;max-height:480px}
+.figure img{
+ display:block;max-width:100%;width:100%;
+ height:auto;max-height:530px;object-fit:contain;
+ background:#f1f8fb;border-radius:15px;
+}
+.figure figcaption{text-align:center;font-size:.76em;color:#527385;margin-top:14px}
+
+/* ОЙЫН, ТЕСТ, БАҒА */
+.student-name{
+ font-size:2.25em;font-weight:800;
+ color:#12877a;overflow-wrap:anywhere;
+}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.pill{
+ border:1px solid #d2e4e9;border-radius:10px;
+ background:#edf5f8;color:#486e7f;
+ padding:10px 12px;font-weight:800;font-size:.74em;
+}
+.pill.done{background:#d9f6e6;color:#187862}
+.pill.active{outline:3px solid #318dcc}
+.option{
+ width:100%;text-align:left;display:block;
+ border:2px solid #e0ecf0;border-radius:13px;
+ padding:16px;background:white;color:var(--ink);
+ font-size:1em;margin:10px 0;
+}
+.option.correct{background:#dff7e9;border-color:#19a57b}
+.option.wrong{background:#ffebeb;border-color:#e47c83}
+.grade-line{
+ display:grid;grid-template-columns:1fr 125px 170px;
+ gap:12px;align-items:center;
+ border-bottom:1px solid #e2edf0;padding:12px 0;
+}
+.grade-line input{
+ width:100%;padding:10px;border-radius:9px;
+ border:1px solid #c8dfe5;
+}
+.grade-label{font-size:.75em;color:#4c7281}
+
+/* ТӨМЕНГІ НАВИГАЦИЯ */
+.footer{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:13px 22px;
+ background:#ffffffed;border-top:1px solid #d7e8eb;
+ position:sticky;bottom:0;z-index:15;
+}
+.footer b{color:#91a7af;letter-spacing:2px;font-size:12px}
+.footer button{
+ padding:12px 19px;border:1px solid #cadfe5;
+ background:white;border-radius:11px;color:#32677e;
+ font-weight:800;
+}
+.footer button.primary{background:#148b80;color:white;border:0}
+
+/* ҮШ ШАҒЫН КАЛЬКУЛЯТОР */
+.calc{
+ display:none;position:fixed;left:340px;top:120px;
+ z-index:110;width:222px;
+ border:1px solid #bddce3;border-radius:15px;
+ background:#f8fcff;box-shadow:0 14px 39px #174a6460;
+ padding:8px;user-select:none;
+ font-size:12px;touch-action:none;
+}
+.calc.visible{display:block}
+.calc.scientific{width:260px}
+.calc.physics{width:260px}
+.calc-head{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:6px 4px 10px;
+ color:#1c7487;font-weight:800;cursor:grab;
+ touch-action:none;
+}
+.calc-head button{
+ border:0;background:#ffe4e4;color:#ad4250;
+ border-radius:7px;padding:4px 9px;
+}
+.calc-display{
+ width:100%;background:white;border:1px solid #c9dfe5;
+ border-radius:9px;padding:9px;text-align:right;
+ font-size:18px;font-weight:800;user-select:text;
+ margin-bottom:8px;color:#244358;
+}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.calc.scientific .calc-keys{grid-template-columns:repeat(5,1fr)}
+.calc-key{
+ min-height:33px;border:1px solid #d9e8ed;
+ border-radius:7px;background:white;color:#24516b;
+ font-size:12px;font-weight:800;padding:4px;
+}
+.calc-key.op{background:#e0f3f5}
+.calc-key.equal{background:#198f81;color:white}
+.calc select,.calc input{
+ width:100%;border:1px solid #c9dfe5;
+ padding:7px;border-radius:8px;background:white;
+ color:#244358;font-size:12px;
+}
+.calc-field{margin:9px 0}
+.calc-field label{display:block;margin-bottom:4px;font-weight:800}
+.calc-result{
+ margin-top:9px;background:#e3f7ea;
+ padding:10px;border-radius:9px;color:#14745f;
+ font-weight:800;overflow-wrap:anywhere;
+}
+
+/* СЫЗУ ТАҚТАСЫ */
+#openBoard{
+ position:fixed;right:18px;top:94px;z-index:30;
+ background:linear-gradient(100deg,#158c7b,#287bc2);
+ color:white;border:0;border-radius:13px;
+ padding:13px 19px;font-weight:800;font-size:15px;
+ box-shadow:0 8px 25px #225d7930;
+}
+.board{
+ position:fixed;inset:0;z-index:200;
+ display:none;flex-direction:column;background:white;
+}
+.board.visible{display:flex}
+#drawing{flex:1;width:100%;min-height:0;touch-action:none;cursor:crosshair}
+.board-tools{
+ order:2;display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;gap:7px;padding:10px;
+ background:#e5f5f3;border-top:2px solid #c3e4e2;
+}
+.board-tools button{
+ border:1px solid #bad9dc;border-radius:9px;
+ background:white;padding:9px;font-size:12px;font-weight:800;
+ color:#315e70;
+}
+.board-tools button.selected{background:#c2f1e0}
+.board-tools .color{
+ width:32px;height:32px;border:3px solid white;
+ border-radius:50%;padding:0;
+}
+.board-tools .color.selected{outline:3px solid #1b8d9d}
+.board-tools input{width:100px;accent-color:#189889}
+body.board-active{overflow:hidden}
+
+@media(max-width:1000px){
+ .sidebar{transform:translateX(-110%)}
+ .main{margin-left:0}
+ body:not(.panel-hidden) .sidebar.open{transform:translateX(0)}
+ #restorePanel{display:block}
+ .top{padding-left:75px}
+}
+@media(max-width:700px){
+ .slide{font-size:calc(19px * var(--scale))}
+ .slide h1{font-size:1.65em}
+ .card,.hero{padding:20px}
+ .grid{grid-template-columns:1fr}
+ .plan{grid-template-columns:95px 1fr}
+ .top{padding:9px 10px 9px 69px}
+ .top strong{font-size:12px}
+ .top-right{gap:4px}
+ .clock,.timer{font-size:11px;padding:8px}
+ .footer{padding:9px}
+ .footer b{display:none}
+ .footer button{padding:10px;font-size:12px}
+ .grade-line{grid-template-columns:1fr 75px 95px;font-size:12px;gap:5px}
+ #openBoard{top:auto;bottom:75px;right:8px;font-size:12px;padding:10px}
+ .calc{max-width:calc(100vw - 10px)}
+ .math{font-size:1.28em}
+ .board-tools{gap:4px;padding:6px}
+ .board-tools button{padding:6px;font-size:11px}
+ .board-tools .color{width:25px;height:25px}
+}
+</style>
+<style id="aiaru-bold-text">
+/* BY AIARU — алыстан анық көрінетін қаріптер */
+
+:root {
+  --ink: #10283d;
+  --muted: #35566b;
+}
+
+/* Барлық сабақ мәтіндері */
+.slide {
+  font-weight: 750 !important;
+  color: #10283d !important;
+}
+
+/* Тақырыптар */
+.slide h1,
+.slide h2,
+.slide h3 {
+  font-weight: 800 !important;
+  color: #103c60 !important;
+  letter-spacing: -0.3px;
+}
+
+/* Түсіндірмелер мен тапсырмалар */
+.slide p,
+.slide li,
+.slide td,
+.slide th,
+.slide .plan,
+.slide .note {
+  font-weight: 750 !important;
+  color: #17374c;
+}
+
+/* Есептің берілгені және жауабы */
+.problem p,
+.answer,
+.answer p {
+  font-weight: 800 !important;
+}
+
+/* Математикалық формулалар */
+.math,
+.math-inline {
+  font-weight: 700 !important;
+  color: #075b9f !important;
+}
+
+/* Бөлшектердің сызығы */
+.frac .num {
+  border-bottom-width: 3px !important;
+}
+
+/* Сол жақ панель */
+.sidebar nav button,
+.side-button,
+.sidebar label {
+  font-weight: 800 !important;
+  color: #16445c;
+}
+
+.side-button.main-button {
+  color: #ffffff !important;
+}
+
+/* Келесі, артқа және жауапты көрсету */
+.action,
+.footer button,
+.option,
+.pill {
+  font-weight: 800 !important;
+}
+
+/* Қосымша мәтіндер */
+.muted,
+.figure figcaption {
+  color: #38576b !important;
+  font-weight: 700 !important;
+}
+
+/* Бағалау журналы */
+.grade-line,
+.grade-label {
+  font-weight: 800 !important;
+}
+
+/* Алыстан оқу үшін */
+.slide {
+  line-height: 1.75 !important;
+}
+
+.slide p {
+  line-height: 1.85 !important;
+}
+</style>
+</head>
+<body>
+
+<button id="restorePanel" type="button" aria-label="Панельді ашу">☰</button>
+
+<aside class="sidebar" id="sidebar">
+ <button class="side-button main-button" id="hidePanel">☰ Панельді жасыру</button>
+ <h2>🌍 PHYSICS PRO</h2>
+ <small>9-СЫНЫП • §17 • BY AIARU</small>
+ <nav id="nav"></nav>
+ <div class="side-bottom">
+  <button class="side-button main-button" id="fullscreen">⛶ Толық экран</button>
+  <button class="side-button" data-open-calc="simple">🧮 Қарапайым калькулятор</button>
+  <button class="side-button" data-open-calc="scientific">🔬 Ғылыми калькулятор</button>
+  <button class="side-button" data-open-calc="physics">⚛️ Физикалық калькулятор</button>
+  <button class="side-button" id="timerToggle">▶ Таймерді бастау</button>
+  <button class="side-button" id="timerReset">↺ Таймерді жаңарту</button>
+  <label>Масштаб: <b id="zoomValue">100%</b></label>
+  <input id="zoom" type="range" min="25" max="300" step="25" value="100">
+  <div class="author">BY AIARU</div>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="top">
+  <strong>🌍 PHYSICS PRO — §17</strong>
+  <div class="top-right">
+   <div class="timer" id="timer">45:00</div>
+   <div class="clock" id="clock">--:--:--</div>
+  </div>
+ </header>
+ <div class="progress"><div id="progress"></div></div>
+ <article id="slide" class="slide"></article>
+ <footer class="footer">
+  <span id="pageNumber">01 / 09</span>
+  <b>BY AIARU</b>
+  <div>
+   <button id="prevPage">← Артқа</button>
+   <button class="primary" id="nextPage">Келесі →</button>
+  </div>
+ </footer>
+</main>
+
+<button id="openBoard">✏️ Интерактивті тақта</button>
+
+<div id="board" class="board">
+ <canvas id="drawing"></canvas>
+ <div class="board-tools">
+  <button id="boardPen" class="selected">✏️ Қалам</button>
+  <button id="boardEraser">Өшіргіш</button>
+  <button class="color selected" data-color="#182e44" style="background:#182e44" aria-label="Қара"></button>
+  <button class="color" data-color="#e0404d" style="background:#e0404d" aria-label="Қызыл"></button>
+  <button class="color" data-color="#2479df" style="background:#2479df" aria-label="Көк"></button>
+  <button class="color" data-color="#16a078" style="background:#16a078" aria-label="Жасыл"></button>
+  <button class="color" data-color="#e8ac18" style="background:#e8ac18" aria-label="Сары"></button>
+  <input id="boardWidth" type="range" min="2" max="35" value="5">
+  <button id="boardUndo">↶ Қайтару</button>
+  <button id="boardClear">🗑 Тазалау</button>
+  <button id="boardSave">💾 PNG</button>
+  <button id="boardClose">✕ Жабу</button>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+/* НЕГІЗГІ ДЕРЕКТЕР */
+const names=[
+ "Айару","Марзия","Б. Камила","Т. Камила",
+ "Інжу","Іңкәр","Таңшолпан","Ясин",
+ "Мұхаммедәмин","Алижан","Азамат",
+ "Мұстафа","Моханнад"
+];
+const G=6.67430e-11;
+
+const chapters=[
+ ["🏠","Басты бет"],
+ ["📖","Тартылыс заңы"],
+ ["🌎","Ньютон тәжірибесі"],
+ ["🧮","Формулалар мен есептер"],
+ ["🪐","Гравитациялық зертхана"],
+ ["🎲","Кім жылдам?"],
+ ["🔎","Физикалық детектив"],
+ ["✅","Интерактивті тест"],
+ ["🏅","Бағалау және үй жұмысы"]
+];
+
+const $=id=>document.getElementById(id);
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function fraction(top,bottom){
+ return `<span class="frac"><span class="num">${top}</span><span class="den">${bottom}</span></span>`;
+}
+function formula(html){
+ return `<div class="formula-box"><div class="math">${html}</div></div>`;
+}
+
+const gravityFormula=`F=G${fraction("m<sub>1</sub>m<sub>2</sub>","r<sup>2</sup>")}`;
+
+function diagram(type){
+ if(type==="forces")return `
+ <figure class="figure">
+ <svg viewBox="0 0 900 330" role="img" aria-label="Екі дененің тартылуы">
+ <rect width="900" height="330" rx="22" fill="#edf7fc"/>
+ <circle cx="195" cy="145" r="80" fill="#478ed7"/>
+ <circle cx="705" cy="145" r="61" fill="#e5a75f"/>
+ <text x="195" y="157" font-size="39" fill="white" text-anchor="middle">m₁</text>
+ <text x="705" y="157" font-size="39" fill="white" text-anchor="middle">m₂</text>
+ <path d="M290 145 H407" stroke="#168d81" stroke-width="9"/>
+ <path d="M407 145 l-26 -17 v34 Z" fill="#168d81"/>
+ <path d="M610 145 H493" stroke="#168d81" stroke-width="9"/>
+ <path d="M493 145 l26 -17 v34 Z" fill="#168d81"/>
+ <text x="450" y="110" text-anchor="middle" fill="#1b816e" font-size="31">F</text>
+ <path d="M195 251 H705" stroke="#597e8d" stroke-width="3" stroke-dasharray="10 9"/>
+ <text x="450" y="287" text-anchor="middle" font-size="33" fill="#306d87">r</text>
+ </svg><figcaption>Екі дене бір-бірін өзара тартады. Күштер модульдері бойынша тең.</figcaption>
+ </figure>`;
+
+ if(type==="newton")return `
+ <figure class="figure">
+ <svg viewBox="0 0 900 450" role="img" aria-label="Ньютонның зеңбірек туралы тәжірибесі">
+ <rect width="900" height="450" rx="22" fill="#edf7ff"/>
+ <circle cx="460" cy="525" r="370" fill="#4f98d4"/>
+ <path d="M325 184 Q455 183 560 320" stroke="#db5d6e" stroke-width="6" fill="none"/>
+ <path d="M325 184 Q580 95 790 315" stroke="#edb54b" stroke-width="6" stroke-dasharray="12 8" fill="none"/>
+ <path d="M325 184 Q590 58 850 150" stroke="#18a587" stroke-width="6" fill="none"/>
+ <circle cx="325" cy="184" r="18" fill="#203c52"/>
+ <text x="35" y="54" font-size="30" fill="#244c66">Көлденең лақтырылған дененің қозғалысы</text>
+ <text x="35" y="98" font-size="23" fill="#cc5066">Қызыл — қысқа траектория</text>
+ <text x="35" y="132" font-size="23" fill="#bf8731">Сары — алысқа ұшу</text>
+ <text x="35" y="165" font-size="23" fill="#168a76">Жасыл — үлкен жылдамдық</text>
+ </svg><figcaption>Ньютонның ойша тәжірибесі: бастапқы көлденең жылдамдықтың әсері.</figcaption>
+ </figure>`;
+
+ return `
+ <figure class="figure">
+ <svg viewBox="0 0 900 440" role="img" aria-label="Жер мен орбитадағы жасанды серік">
+ <rect width="900" height="440" rx="22" fill="#ebf6ff"/>
+ <ellipse cx="445" cy="224" rx="320" ry="158" fill="none" stroke="#6ca8d5" stroke-width="5" stroke-dasharray="13 8"/>
+ <circle cx="445" cy="224" r="100" fill="#287bc8"/>
+ <path d="M402 143 L465 163 493 205 460 240 476 290 425 296 391 261 354 242 376 203Z" fill="#5cc48c"/>
+ <circle cx="724" cy="146" r="20" fill="#eaa54b"/>
+ <rect x="683" y="139" width="28" height="15" fill="#4e88b8"/>
+ <rect x="738" y="139" width="28" height="15" fill="#4e88b8"/>
+ <text x="445" y="360" font-size="30" text-anchor="middle" fill="#266d9b">ЖЕР</text>
+ <text x="706" y="90" font-size="26" fill="#94611f">СЕРІК</text>
+ </svg><figcaption>Жасанды серіктің Жерді айнала қозғалуы.</figcaption>
+ </figure>`;
+}
+
+/* ТАПСЫРМАЛАР */
+const quickQuestions=[
+ "Бүкіләлемдік тартылыс заңының формуласын айт.",
+ "Арақашықтық 2 есе артса, күш неше есе кемиді?",
+ "Гравитациялық тұрақты G неге тең?",
+ "Массалар бірдей уақытта екі есе артса, күш қалай өзгереді?",
+ "Жер бетінде g шамамен неге тең?",
+ "Жер серігі неге орбитада қозғалады?",
+ "Ауырлық күшінің формуласын жаз.",
+ "Күштің өлшем бірлігі қандай?",
+ "Еркін түсу дегеніміз не?",
+ "Бір дененің массасы 3 есе артса, күш қалай өзгереді?",
+ "Неліктен екі ұсақ заттың өзара тартылуы байқалмайды?",
+ "Неліктен Ай Жерге тартылып тұрады?",
+ "Арақашықтық 4 есе артса, күш неше есе кемиді?"
+];
+const quickAnswers=[
+ "Екі дене арасындағы тартылыс күші массалар көбейтіндісіне тура, арақашықтық квадратына кері пропорционал.",
+ "4 есе кемиді.",
+ "6,67430 × 10⁻¹¹ Н·м²/кг².",
+ "4 есе артады.",
+ "9,8 м/с².",
+ "Жердің тартылыс күші серіктің траекториясын өзгертеді; оның жанама жылдамдығы бар.",
+ "F = mg.",
+ "Ньютон (Н).",
+ "Ауаның кедергісі ескерілмегенде тек ауырлық күшінің әсерінен қозғалу.",
+ "3 есе артады.",
+ "Массалары шағын болғандықтан күш өте әлсіз.",
+ "Жер мен Айдың массалары бар және олар бір-бірін тартады.",
+ "16 есе кемиді."
+];
+
+const detectiveTasks=[
+ ["Екі дененің массасы екі есе артты. Тартылыс күшінің өзгерісін есепте.",
+  `F'=G${fraction("2m<sub>1</sub>·2m<sub>2</sub>","r<sup>2</sup>")}=4F. Күш 4 есе артады.`],
+ ["Арақашықтық үш есе артты. Күш қалай өзгереді?",
+  `F'=${fraction("F","3<sup>2</sup>")}=${fraction("F","9")}. Күш 9 есе кемиді.`],
+ ["Массасы 2 кг денеге әсер ететін ауырлық күшін тап. g = 9,8 м/с².",
+  `F=mg=2·9,8=19,6 Н.`],
+ ["Массасы 5 кг дененің Жердегі ауырлық күшін есепте.",
+  `F=5·9,8=49 Н.`],
+ ["2 кг және 3 кг денелердің арасы 1 м. Тартылыс күшін тап.",
+  `F=G${fraction("2·3","1<sup>2</sup>")}≈4,00·10<sup>−10</sup> Н.`],
+ ["Арақашықтық екі есе азайды. Күш неше есе өзгереді?",
+  `F'=${fraction("F","(1/2)<sup>2</sup>")}=4F. Күш 4 есе артады.`],
+ ["Массасы 10 кг дененің ауырлық күшін тап.",
+  `F=10·9,8=98 Н.`],
+ ["Бір дененің массасы төрт есе артты. Күш қалай өзгереді?",
+  `F'=4F. Күш 4 есе артады.`],
+ ["Денелер арақашықтығы төрт есе артты. Күш қанша болады?",
+  `F'=${fraction("F","4<sup>2</sup>")}=${fraction("F","16")}.`],
+ ["Массасы 60 кг адамның Жердегі ауырлық күшін тап.",
+  `F=60·9,8=588 Н.`],
+ ["5 кг және 8 кг денелер 2 м аралықта. Күшті есепте.",
+  `F=G${fraction("5·8","2<sup>2</sup>")}≈6,67·10<sup>−10</sup> Н.`],
+ ["Екі масса екі есе, арақашықтық екі есе артты. Күш қалай өзгереді?",
+  `F'=G${fraction("2m<sub>1</sub>·2m<sub>2</sub>","(2r)<sup>2</sup>")}=F. Өзгермейді.`],
+ ["Жер центрінен қашықтық екі есе артса, күш қалай өзгереді?",
+  `F'=${fraction("F","2<sup>2</sup>")}=${fraction("F","4")}.`]
+];
+
+const tests=[
+ ["Заңды тұжырымдаған ғалым?",["Ньютон","Ом","Фарадей","Паскаль"],0],
+ ["Тартылыс күші қашықтыққа қалай тәуелді?",["Тура","Квадратына кері","Тәуелсіз","Сызықты"],1],
+ ["G шамасының SI өлшем бірлігі?",["Н","кг","Н·м²/кг²","м/с"],2],
+ ["Арақашықтық 2 есе артса күш?",["Артады","Өзгермейді","2 есе кемиді","4 есе кемиді"],3],
+ ["Массалар екі есе артса күш?",["4 есе артады","4 есе кемиді","Өзгермейді","2 есе кемиді"],0],
+ ["Еркін түсу үдеуі Жер бетінде?",["1,6","9,8","0","100"],1],
+ ["Ауырлық күшінің формуласы?",["p=F/S","A=Fs","F=mg","F=kx"],2],
+ ["Тартылыс қандай өзара әсер?",["Тек тебілу","Массаға тәуелсіз","Тек магниттік","Әрқашан тартылу"],3],
+ ["Күштің өлшем бірлігі?",["Ньютон","Ватт","Джоуль","Паскаль"],0],
+ ["Жер серігінің орбиталық қозғалысына қандай күш қатысады?",["Үйкеліс","Гравитациялық тартылыс","Архимед күші","Серпімділік"],1]
+];
+
+/* ҮЙ БЕТІ */
+function home(){
+ const plan=[
+ ["3 минут","Кіріспе, сабақ мақсаты"],
+ ["10 минут","Тартылыс заңы, формула"],
+ ["5 минут","Ньютон тәжірибесі"],
+ ["7 минут","Есептер, оқушыны таңдау"],
+ ["8 минут","Зертхана және детектив"],
+ ["7 минут","Интерактивті тест"],
+ ["3 минут","Қорытынды, бағалау"],
+ ["2 минут","Жазбаша үй тапсырмасы"]
+ ];
+ return `
+ <div class="card hero">
+  <span class="eyebrow">ФИЗИКА • 9-СЫНЫП • §17</span>
+  <h1>🌍 Бүкіләлемдік тартылыс заңы</h1>
+  <p class="muted">Неліктен барлық денелер бір-бірін тартады? Жер мен Айдың қозғалысын қандай заң түсіндіреді?</p>
+  <div class="chips">
+   <span class="chip">45 минут</span>
+   <span class="chip">13 оқушы</span>
+   <span class="chip">Жеке тапсырмалар</span>
+   <span class="chip">BY AIARU</span>
+  </div>
+ </div>
+ ${diagram("orbit")}
+ <div class="card blue">
+  <h2>🎯 Сабақтың мақсаты</h2>
+  <p>Бүкіләлемдік тартылыс заңын түсіндіру, тартылыс күшінің денелердің массалары мен арақашықтығына тәуелділігін зерттеу және есептер шығаруда қолдану.</p>
+ </div>
+ <div class="card">
+  <h2>📋 45 минуттық жоспар</h2>
+  ${plan.map(x=>`<div class="plan"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}
+ </div>
+ <button class="action primary" data-go="1">Сабақты бастау →</button>`;
+}
+
+/* ТЕОРИЯ */
+function theory(){
+ return `
+ <span class="eyebrow">01 • ТҮСІНДІРМЕ</span>
+ <h1>📖 Бүкіләлемдік тартылыс заңы</h1>
+ <div class="card">
+  <h2>Неліктен денелер тартылады?</h2>
+  <p>Массасы бар денелер бір-бірін гравитациялық күшпен тартады. Бұл күш денелердің массаларына және олардың арасындағы қашықтыққа тәуелді.</p>
+  <p>Исаак Ньютон тұжырымдаған заң бойынша, екі дененің тартылыс күші олардың массаларының көбейтіндісіне тура және центрлерінің арақашықтығының квадратына кері пропорционал.</p>
+  ${formula(gravityFormula)}
+  <p><b>F</b> — тартылыс күші, Н.</p>
+  <p><b>m₁ және m₂</b> — денелер массалары, кг.</p>
+  <p><b>r</b> — центрлер арақашықтығы, м.</p>
+  <p><b>G</b> — гравитациялық тұрақты.</p>
+  ${formula("G=6,67430·10<sup>−11</sup> Н·м<sup>2</sup>/кг<sup>2</sup>")}
+ </div>
+ ${diagram("forces")}
+ <div class="card green">
+  <h2>Маңызды қасиеттері</h2>
+  <p>Денелердің массалары артқан сайын тартылыс күші артады. Арақашықтық артса, тартылыс күші кемиді.</p>
+  <p>Екі дене бір-біріне модульдері тең, қарама-қарсы бағытталған күштермен әсер етеді.</p>
+  <p>Бұл заң материалдық нүктелерге және сфералық симметриялы денелерге олардың центрлерінің арақашықтығын пайдаланып қолданылады.</p>
+ </div>`;
+}
+
+/* НЬЮТОН */
+function newton(){
+ return `
+ <span class="eyebrow">02 • НЬЮТОН ТӘЖІРИБЕСІ</span>
+ <h1>🌎 Еркін түсу және орбита</h1>
+ <div class="card">
+  <h2>Ньютонның ойша тәжірибесі</h2>
+  <p>Денені көлденең лақтырғанда, ол ауырлық күшінің әсерінен қисық траекториямен қозғалады.</p>
+  <p>Бастапқы көлденең жылдамдық өскен сайын, дене Жерге құлағанға дейін алысырақ ұшады.</p>
+  <p>Жеткілікті жылдамдық болғанда, ауа кедергісі ескерілмейтін жағдайда, дене Жердің айналасында орбита бойымен қозғала алады.</p>
+ </div>
+ ${diagram("newton")}
+ <div class="card blue">
+  <h2>Еркін түсу үдеуі</h2>
+  <p>Еркін түсу — денеге тек ауырлық күші әсер еткендегі қозғалыс.</p>
+  ${formula("g≈9,8 м/с<sup>2</sup>")}
+  <p>Жер бетіне жақын жерде денеге әсер ететін ауырлық күші:</p>
+  ${formula("F=mg")}
+  <div class="note">Дәптерге: еркін түсу, ауырлық күші және тартылыс заңдарының анықтамаларын жаз.</div>
+ </div>`;
+}
+
+/* ЕСЕПТЕР: ЖАУАПТАР ЖАСЫРЫН */
+const problems=[
+ {
+ title:"1-есеп. Ауырлық күші",
+ given:"m = 5 кг; g = 9,8 м/с².",
+ find:"F — ?",
+ steps:["F=mg","F=5·9,8=49 Н"],
+ result:"49 Н"
+ },
+ {
+ title:"2-есеп. Екі дененің тартылуы",
+ given:"m₁ = 2 кг; m₂ = 3 кг; r = 1 м.",
+ find:"F — ?",
+ steps:[
+ gravityFormula,
+ `F=6,67430·10<sup>−11</sup>·${fraction("2·3","1<sup>2</sup>")}`,
+ "F≈4,00·10<sup>−10</sup> Н"
+ ],
+ result:"4,00 · 10⁻¹⁰ Н"
+ },
+ {
+ title:"3-есеп. Арақашықтықтың әсері",
+ given:"Арақашықтық 2 есе артты. Массалар өзгермейді.",
+ find:"F₂ — ?",
+ steps:[
+ `F<sub>1</sub>=G${fraction("m<sub>1</sub>m<sub>2</sub>","r<sup>2</sup>")}`,
+ `F<sub>2</sub>=G${fraction("m<sub>1</sub>m<sub>2</sub>","(2r)<sup>2</sup>")}`,
+ `F<sub>2</sub>=${fraction("F<sub>1</sub>","2<sup>2</sup>")}=${fraction("F<sub>1</sub>","4")}`
+ ],
+ result:"Тартылыс күші 4 есе кемиді."
+ },
+ {
+ title:"4-есеп. Арақашықтық 3 есе артады",
+ given:"Денелер массалары өзгермейді; r₂ = 3r₁.",
+ find:"Күш неше есе өзгереді?",
+ steps:[
+ `F<sub>2</sub>=${fraction("F<sub>1</sub>","3<sup>2</sup>")}`,
+ `F<sub>2</sub>=${fraction("F<sub>1</sub>","9")}`
+ ],
+ result:"9 есе кемиді."
+ },
+ {
+ title:"5-есеп. Тартылыс күшін есептеу",
+ given:"m₁ = 5 кг; m₂ = 8 кг; r = 2 м.",
+ find:"F — ?",
+ steps:[
+ gravityFormula,
+ `F=6,67430·10<sup>−11</sup>·${fraction("5·8","2<sup>2</sup>")}`,
+ "F≈6,67·10<sup>−10</sup> Н"
+ ],
+ result:"6,67 · 10⁻¹⁰ Н"
+ }
+];
+
+function exercises(){
+ return `
+ <span class="eyebrow">03 • ЕСЕПТЕР</span>
+ <h1>🧮 Формулалар мен есептер</h1>
+ <p class="muted">Әр есепті алдымен дәптерге шығар. Шешуін көру үшін батырманы бас.</p>
+ ${problems.map((p,i)=>`
+  <section class="card problem">
+   <h2>${esc(p.title)}</h2>
+   <p><b>Берілгені:</b> ${esc(p.given)}</p>
+   <p><b>Табу керек:</b> ${esc(p.find)}</p>
+   <button class="action primary answer-toggle" data-answer="${i}">
+    👁 Жауапты көрсету
+   </button>
+   <div class="answer" id="problemAnswer${i}" hidden>
+    <h3>✍️ Шешуі</h3>
+    ${p.steps.map(formula).join("")}
+    <p><b>Жауабы:</b> ${esc(p.result)}</p>
+   </div>
+  </section>
+ `).join("")}
+ <div class="note"><b>Есте сақта:</b> Берілгені → SI жүйесі → Формула → Шешуі → Жауабы. Бөлшектер дәптердегі сияқты көлденең сызықпен жазылады.</div>`;
+}
+
+/* ИНТЕРАКТИВТІ ЗЕРТХАНА */
+function laboratory(){
+ return `
+ <span class="eyebrow">04 • ТӘЖІРИБЕ</span>
+ <h1>🪐 Гравитациялық зертхана</h1>
+ <div class="card">
+  <h2>Масса мен арақашықтықты өзгерт</h2>
+  <p>Бірінші дене: <b id="m1Value">10 кг</b></p>
+  <input type="range" id="m1Range" min="1" max="100" value="10" style="width:100%">
+  <p>Екінші дене: <b id="m2Value">20 кг</b></p>
+  <input type="range" id="m2Range" min="1" max="100" value="20" style="width:100%">
+  <p>Арақашықтық: <b id="rValue">2 м</b></p>
+  <input type="range" id="rRange" min="1" max="20" value="2" style="width:100%">
+  ${formula(gravityFormula)}
+  <div class="answer"><h3>Есептелген тартылыс күші:</h3><div id="labResult" class="math"></div></div>
+  <div class="actions"><button class="action" id="labReset">↺ Бастапқы мәндер</button></div>
+ </div>
+ ${diagram("forces")}
+ <div class="note">Массалар көбейсе, тартылыс күші артады. Арақашықтық көбейсе, күш оның квадратына кері пропорционал кемиді.</div>`;
+}
+
+/* ОҚУШЫНЫ ТАҢДАУ */
+let quickOrder=[],quickIndex=-1,quickShown=false;
+function shuffle(){
+ const a=Array.from({length:names.length},(_,i)=>i);
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function quick(){
+ const id=quickIndex<0?null:quickOrder[quickIndex];
+ return `
+ <span class="eyebrow">05 • ЖЕКЕ ТАПСЫРМА</span>
+ <h1>🎲 Кім жылдам?</h1>
+ <p>13 оқушы кездейсоқ таңдалады. Барлығы қатыспайынша есім қайталанбайды.</p>
+ <div class="card">
+ ${id===null?
+ `<h2>🎯 Оқушы таңдауға дайын</h2>`:
+ `<div class="student-name">${esc(names[id])}</div>
+  <h2>${esc(quickQuestions[id])}</h2>
+  ${quickShown?`<div class="answer"><b>Дұрыс жауап:</b> ${esc(quickAnswers[id])}</div>`:""}`}
+ <div class="actions">
+  <button class="action primary" id="quickNext" ${quickIndex===12?"disabled":""}>🎲 Келесі оқушы</button>
+  <button class="action" id="quickReveal" ${id===null?"disabled":""}>${quickShown?"🙈 Жасыру":"👁 Жауапты көрсету"}</button>
+  <button class="action" id="quickReset">↺ Қайта бастау</button>
+ </div></div>
+ <div class="card"><h2>Оқушылар</h2><div class="pills">
+ ${names.map((n,i)=>`<span class="pill ${quickOrder.slice(0,quickIndex+1).includes(i)?"done":""}">${esc(n)}</span>`).join("")}
+ </div></div>`;
+}
+
+/* ДЕТЕКТИВ */
+let detectiveIndex=0,detectiveShown=false;
+let detectiveDone=new Set();
+
+function detective(){
+ const i=detectiveIndex;
+ return `
+ <span class="eyebrow">06 • ЖЕКЕ ЕСЕПТЕР</span>
+ <h1>🔎 Физикалық детектив</h1>
+ <p class="muted">Әр оқушыға жеке есеп. Шешуі тек мұғалім батырманы басқанда көрсетіледі.</p>
+ <div class="card">
+  <span class="eyebrow">ТАПСЫРМА ${i+1}/13</span>
+  <div class="student-name">${esc(names[i])}</div>
+  <h2>${esc(detectiveTasks[i][0])}</h2>
+  <button class="action primary" id="detReveal">${detectiveShown?"🙈 Жауапты жасыру":"👁 Жауапты көрсету"}</button>
+  ${detectiveShown?`<div class="answer"><h3>Шешуі:</h3>${formula(detectiveTasks[i][1])}</div>`:""}
+  <div class="actions">
+   <button class="action" id="detDone">${detectiveDone.has(i)?"✓ Орындалды":"Орындалды деп белгілеу"}</button>
+   <button class="action" id="detPrev">← Алдыңғы</button>
+   <button class="action" id="detNext">Келесі →</button>
+  </div>
+ </div>
+ <div class="card"><h3>Оқушыны таңда</h3><div class="pills">
+ ${names.map((n,j)=>`<button class="pill ${detectiveDone.has(j)?"done":""} ${i===j?"active":""}" data-det="${j}">${esc(n)}</button>`).join("")}
+ </div></div>`;
+}
+
+/* ТЕСТ */
+let testIndex=0,testAnswers=Array(tests.length).fill(null);
+function testPage(){
+ const item=tests[testIndex],selected=testAnswers[testIndex];
+ const score=testAnswers.filter((x,i)=>x===tests[i][2]).length;
+ return `
+ <span class="eyebrow">07 • ИНТЕРАКТИВТІ ТЕСТ</span>
+ <h1>✅ Біліміңді тексер</h1>
+ <div class="card">
+  <p><b>Сұрақ ${testIndex+1}/10</b> · Дұрыс жауап: ${score}</p>
+  <h2>${esc(item[0])}</h2>
+  ${item[1].map((answer,i)=>`
+   <button class="option ${selected!==null?(i===item[2]?"correct":i===selected?"wrong":""):""}"
+    data-test-answer="${i}" ${selected!==null?"disabled":""}>
+    <b>${"ABCD"[i]}.</b> ${esc(answer)}
+   </button>
+  `).join("")}
+  ${selected!==null?`<div class="answer">Дұрыс жауап: <b>${esc(item[1][item[2]])}</b></div>`:""}
+  <div class="actions">
+   <button class="action" id="testPrev">← Алдыңғы</button>
+   <button class="action primary" id="testNext">Келесі сұрақ →</button>
+   <button class="action" id="testReset">↺ Қайта бастау</button>
+  </div>
+ </div>
+ ${testAnswers.every(x=>x!==null)?`<div class="card green"><h2>🏆 Нәтиже: ${score}/10</h2><p>${score*10}% дұрыс жауап.</p></div>`:""}
+ <div class="pills">${tests.map((_,i)=>`<button class="pill ${testAnswers[i]!==null?"done":""} ${testIndex===i?"active":""}" data-test-index="${i}">${i+1}</button>`).join("")}</div>`;
+}
+
+/* БАҒАЛАУ МЕН ҮЙ ЖҰМЫСЫ */
+let grades={};
+try{grades=JSON.parse(localStorage.getItem("physics17_aiaru_grades")||"{}")}catch{grades={}}
+
+function gradeLabel(value){
+ if(value===undefined||value==="")return "Бағаланбаған";
+ return value>=90?"Өте жақсы":value>=75?"Жақсы":"Қанағаттанарлық";
+}
+function finalPage(){
+ return `
+ <span class="eyebrow">08 • ҚОРЫТЫНДЫ</span>
+ <h1>🏅 Жеке бағалау</h1>
+ <div class="card">
+ ${names.map((n,i)=>`
+ <div class="grade-line">
+  <b>${esc(n)}</b>
+  <input type="number" min="55" max="100" step="1" placeholder="55–100"
+  data-grade="${i}" value="${grades[i]??""}">
+  <span class="grade-label">${gradeLabel(grades[i])}</span>
+ </div>`).join("")}
+ <div class="actions"><button class="action primary" id="exportGrades">⬇ Бағаларды CSV сақтау</button></div>
+ </div>
+ <div class="card blue">
+  <h2>📝 Үй тапсырмасы — жазбаша</h2>
+  <p><b>1.</b> Бүкіләлемдік тартылыс заңының анықтамасын және формуласын дәптерге жаз.</p>
+  <p><b>2.</b> Есеп: m₁ = 5 кг, m₂ = 8 кг, r = 2 м. Тартылыс күшін есепте.</p>
+  <p><b>3.</b> Арақашықтық үш есе артса, тартылыс күшінің қалай өзгеретінін бөлшек арқылы дәлелде.</p>
+  <p><b>4.</b> Жасанды серіктің Жерді айналу себебі туралы 5–6 сөйлем жаз.</p>
+  
+ </div>
+ <div class="card hero" style="text-align:center">
+  <h1>🌍 Назарларыңызға рақмет!</h1>
+  <h2>BY AIARU</h2>
+ </div>`;
+}
+
+/* БӨЛІМДЕРДІ БАСҚАРУ */
+const views=[home,theory,newton,exercises,laboratory,quick,detective,testPage,finalPage];
+let page=0;
+$("nav").innerHTML=chapters.map((x,i)=>
+ `<button data-go="${i}">${x[0]} ${x[1]}</button>`).join("");
+
+function go(i){
+ if(i<0||i>=views.length)return;
+ page=i;
+ render();
+ window.scrollTo({top:0,behavior:"instant"});
+ document.documentElement.scrollTop=0;
+ document.body.scrollTop=0;
+ $("sidebar").classList.remove("open");
+}
+function render(){
+ $("slide").innerHTML=views[page]();
+ document.querySelectorAll("#nav button").forEach((b,i)=>
+  b.classList.toggle("active",i===page));
+ $("pageNumber").textContent=
+  String(page+1).padStart(2,"0")+" / "+String(views.length).padStart(2,"0");
+ $("progress").style.width=((page+1)/views.length*100)+"%";
+ $("prevPage").disabled=page===0;
+ $("nextPage").disabled=page===views.length-1;
+ if(page===4)updateLab();
+}
+$("nextPage").onclick=()=>go(page+1);
+$("prevPage").onclick=()=>go(page-1);
+
+document.addEventListener("click",e=>{
+ const goButton=e.target.closest("[data-go]");
+ if(goButton){go(Number(goButton.dataset.go));return;}
+
+ const ans=e.target.closest("[data-answer]");
+ if(ans){
+  const box=$("problemAnswer"+ans.dataset.answer);
+  box.hidden=!box.hidden;
+  ans.textContent=box.hidden?"👁 Жауапты көрсету":"🙈 Жауапты жасыру";
+  return;
+ }
+ const calcButton=e.target.closest("[data-open-calc]");
+ if(calcButton){openCalc(calcButton.dataset.openCalc);return;}
+ const detButton=e.target.closest("[data-det]");
+ if(detButton){
+  detectiveIndex=Number(detButton.dataset.det);
+  detectiveShown=false;render();return;
+ }
+ const testButton=e.target.closest("[data-test-answer]");
+ if(testButton){
+  if(testAnswers[testIndex]===null){
+   testAnswers[testIndex]=Number(testButton.dataset.testAnswer);render();
+  }
+  return;
+ }
+ const testNumber=e.target.closest("[data-test-index]");
+ if(testNumber){testIndex=Number(testNumber.dataset.testIndex);render();return;}
+});
+
+$("slide").addEventListener("click",e=>{
+ const id=e.target.id;
+ if(id==="labReset"){
+  ["m1Range","m2Range","rRange"].forEach((key,i)=>$(key).value=[10,20,2][i]);
+  updateLab();
+ }
+ if(id==="quickNext"){
+  if(!quickOrder.length){quickOrder=shuffle();quickIndex=-1}
+  if(quickIndex<12)quickIndex++;
+  quickShown=false;render();
+ }
+ if(id==="quickReveal"){quickShown=!quickShown;render()}
+ if(id==="quickReset"){quickOrder=[];quickIndex=-1;quickShown=false;render()}
+ if(id==="detReveal"){detectiveShown=!detectiveShown;render()}
+ if(id==="detDone"){
+  detectiveDone.has(detectiveIndex)?
+   detectiveDone.delete(detectiveIndex):detectiveDone.add(detectiveIndex);
+  render();
+ }
+ if(id==="detPrev"){detectiveIndex=Math.max(0,detectiveIndex-1);detectiveShown=false;render()}
+ if(id==="detNext"){detectiveIndex=Math.min(12,detectiveIndex+1);detectiveShown=false;render()}
+ if(id==="testPrev"){testIndex=Math.max(0,testIndex-1);render()}
+ if(id==="testNext"){testIndex=Math.min(9,testIndex+1);render()}
+ if(id==="testReset"){testIndex=0;testAnswers=Array(10).fill(null);render()}
+ if(id==="exportGrades")exportGrades();
+});
+
+function formatNumber(n){
+ if(!Number.isFinite(n))return "Анықталмаған";
+ if(n===0)return "0";
+ return Math.abs(n)<.0001||Math.abs(n)>=1e8?
+  n.toExponential(5):String(Number(n.toPrecision(9)));
+}
+function updateLab(){
+ if(!$("m1Range"))return;
+ const m1=Number($("m1Range").value);
+ const m2=Number($("m2Range").value);
+ const r=Number($("rRange").value);
+ $("m1Value").textContent=m1+" кг";
+ $("m2Value").textContent=m2+" кг";
+ $("rValue").textContent=r+" м";
+ $("labResult").textContent="F = "+formatNumber(G*m1*m2/(r*r))+" Н";
+}
+$("slide").addEventListener("input",e=>{
+ if(["m1Range","m2Range","rRange"].includes(e.target.id))updateLab();
+});
+$("slide").addEventListener("change",e=>{
+ const input=e.target.closest("[data-grade]");
+ if(!input)return;
+ const i=Number(input.dataset.grade);
+ if(input.value==="")delete grades[i];
+ else{
+  const value=Number(input.value);
+  if(!Number.isInteger(value)||value<55||value>100){
+   alert("55–100 аралығында бүтін сан енгіз.");
+   input.value=grades[i]??"";return;
+  }
+  grades[i]=value;
+ }
+ localStorage.setItem("physics17_aiaru_grades",JSON.stringify(grades));
+ input.parentElement.querySelector(".grade-label").textContent=gradeLabel(grades[i]);
+});
+function exportGrades(){
+ const data=[["Оқушы","Балл"],...names.map((n,i)=>[n,grades[i]??""])];
+ const csv="\uFEFF"+data.map(row=>
+  row.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");
+ a.href=url;a.download="PHYSICS-17-AIARU-bagalar.csv";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* ПАНЕЛЬ */
+$("hidePanel").onclick=()=>{
+ document.body.classList.add("panel-hidden");
+ $("sidebar").classList.remove("open");
+};
+$("restorePanel").onclick=()=>{
+ if(window.innerWidth<=1000){
+  $("sidebar").classList.toggle("open");
+ }else{
+  document.body.classList.remove("panel-hidden");
+ }
+};
+$("fullscreen").onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+ }catch{alert("F11 пернесін қолданып көріңіз.")}
+};
+document.addEventListener("fullscreenchange",()=>{
+ $("fullscreen").textContent=document.fullscreenElement?"⛶ Толық экраннан шығу":"⛶ Толық экран";
+});
+$("zoom").oninput=e=>{
+ const value=Number(e.target.value);
+ document.documentElement.style.setProperty("--scale",value/100);
+ $("zoomValue").textContent=value+"%";
+};
+
+/* ТАЙМЕР ЖӘНЕ АЛМАТЫ УАҚЫТЫ */
+let remaining=2700,running=false,endAt=0;
+function tick(){
+ const seconds=running?Math.max(0,Math.ceil((endAt-Date.now())/1000)):remaining;
+ if(running&&seconds===0){running=false;remaining=0;alert("45 минут аяқталды!")}
+ $("timer").textContent=
+  String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+  String(seconds%60).padStart(2,"0");
+ $("timerToggle").textContent=running?"⏸ Таймерді тоқтату":"▶ Таймерді бастау";
+ $("clock").textContent=new Intl.DateTimeFormat("kk-KZ",{
+  timeZone:"Asia/Almaty",hour:"2-digit",minute:"2-digit",
+  second:"2-digit",hourCycle:"h23"
+ }).format(new Date());
+}
+$("timerToggle").onclick=()=>{
+ if(running){remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));running=false}
+ else if(remaining>0){endAt=Date.now()+remaining*1000;running=true}
+ tick();
+};
+$("timerReset").onclick=()=>{
+ if(confirm("Таймерді 45:00-ге қайтару керек пе?")){
+  remaining=2700;running=false;tick();
+ }
+};
+setInterval(tick,1000);
+
+/* КАЛЬКУЛЯТОРЛАРДЫ ЖАСАУ */
+const calcDefs=[
+ ["simple","🧮 Қарапайым"],
+ ["scientific","🔬 Ғылыми"],
+ ["physics","⚛️ Физикалық"]
+];
+
+let calcZ=110;
+const calcMemory={simple:"",scientific:""};
+
+function makeCalculator(type,title){
+ const box=document.createElement("section");
+ box.id="calc-"+type;
+ box.className="calc "+(type==="scientific"?"scientific":type==="physics"?"physics":"");
+ box.style.left=(330+calcDefs.findIndex(x=>x[0]===type)*30)+"px";
+ box.style.top=(130+calcDefs.findIndex(x=>x[0]===type)*45)+"px";
+ box.innerHTML=`
+  <div class="calc-head">
+   <span>${title}</span>
+   <button type="button" class="calc-close">✕</button>
+  </div>
+  <div class="calc-body"></div>`;
+ document.body.appendChild(box);
+ box.querySelector(".calc-close").onclick=()=>box.classList.remove("visible");
+ enableDrag(box);
+ return box;
+}
+
+function enableDrag(box){
+ let startX=0,startY=0,left=0,top=0,moving=false;
+ box.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button,input,select,option,label"))return;
+  if(e.button!==0)return;
+  const rect=box.getBoundingClientRect();
+  moving=true;startX=e.clientX;startY=e.clientY;
+  left=rect.left;top=rect.top;
+  box.style.zIndex=++calcZ;
+  box.setPointerCapture(e.pointerId);
+ });
+ box.addEventListener("pointermove",e=>{
+  if(!moving)return;
+  box.style.left=Math.max(0,Math.min(window.innerWidth-box.offsetWidth,
+   left+e.clientX-startX))+"px";
+  box.style.top=Math.max(0,Math.min(window.innerHeight-box.offsetHeight,
+   top+e.clientY-startY))+"px";
+ });
+ const end=()=>moving=false;
+ box.addEventListener("pointerup",end);
+ box.addEventListener("pointercancel",end);
+ box.addEventListener("lostpointercapture",end);
+}
+
+const calcs={};
+for(const [type,title] of calcDefs)calcs[type]=makeCalculator(type,title);
+
+function openCalc(type){
+ const box=calcs[type];
+ box.classList.add("visible");
+ box.style.zIndex=++calcZ;
+ const rect=box.getBoundingClientRect();
+ box.style.left=Math.max(0,Math.min(rect.left,innerWidth-rect.width))+"px";
+ box.style.top=Math.max(0,Math.min(rect.top,innerHeight-rect.height))+"px";
+}
+
+/* ҚАУІПСІЗ ӨРНЕК ЕСЕПТЕГІШ — eval қолданбайды */
+function evaluateExpression(expression){
+ const src=expression.replace(/\s/g,"").replace(/×/g,"*")
+  .replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi");
+ let i=0;
+ function eat(s){if(src.slice(i,i+s.length)===s){i+=s.length;return true}return false}
+ function expressionFn(){
+  let value=term();
+  while(i<src.length){
+   if(eat("+"))value+=term();
+   else if(eat("-"))value-=term();
+   else break;
+  }
+  return value;
+ }
+ function term(){
+  let value=unary();
+  while(i<src.length){
+   if(eat("*"))value*=unary();
+   else if(eat("/"))value/=unary();
+   else break;
+  }
+  return value;
+ }
+ function unary(){
+  if(eat("+"))return unary();
+  if(eat("-"))return -unary();
+  return power();
+ }
+ function power(){
+  let value=primary();
+  if(eat("^"))value=Math.pow(value,unary());
+  return value;
+ }
+ function primary(){
+  if(eat("(")){
+   const v=expressionFn();
+   if(!eat(")"))throw Error("Жақша қатесі");
+   return v;
+  }
+  const match=src.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/i);
+  if(match){i+=match[0].length;return Number(match[0])}
+  const word=src.slice(i).match(/^[a-zA-Z]+/);
+  if(word){
+   i+=word[0].length;
+   const fn=word[0].toLowerCase();
+   if(fn==="pi")return Math.PI;
+   if(fn==="e")return Math.E;
+   if(!eat("("))throw Error("Функцияның жақшасын көрсет");
+   const v=expressionFn();
+   if(!eat(")"))throw Error("Жақша қатесі");
+   const fns={
+    sin:Math.sin,cos:Math.cos,tan:Math.tan,
+    sqrt:Math.sqrt,log:Math.log10,ln:Math.log,
+    abs:Math.abs
+   };
+   if(!fns[fn])throw Error("Белгісіз функция");
+   return fns[fn](v);
+  }
+  throw Error("Өрнек дұрыс емес");
+ }
+ const value=expressionFn();
+ if(i!==src.length||!Number.isFinite(value))throw Error("Есептеу мүмкін емес");
+ return value;
+}
+
+function setupKeypad(type){
+ const box=calcs[type];
+ const science=type==="scientific";
+ const buttons=science?
+  ["C","⌫","(",")","÷",
+   "sin","cos","tan","√","log",
+   "7","8","9","×","x²",
+   "4","5","6","−","π",
+   "1","2","3","+","ln",
+   "0",".","%","^","="]:
+  ["C","⌫","%","÷",
+   "7","8","9","×",
+   "4","5","6","−",
+   "1","2","3","+",
+   "0",".","(",")","="];
+
+ box.querySelector(".calc-body").innerHTML=
+  `<input class="calc-display" aria-label="Есептеу өрнегі" value="">
+   <div class="calc-keys">${buttons.map(v=>
+    `<button class="calc-key ${v==="="? "equal":["+","−","×","÷"].includes(v)?"op":""}" data-key="${v}">${v}</button>`
+   ).join("")}</div>`;
+ const display=box.querySelector(".calc-display");
+ box.querySelector(".calc-keys").onclick=e=>{
+  const button=e.target.closest("[data-key]");
+  if(!button)return;
+  const key=button.dataset.key;
+  let value=display.value;
+  try{
+   if(key==="C")value="";
+   else if(key==="⌫")value=value.slice(0,-1);
+   else if(key==="=")value=formatNumber(evaluateExpression(value));
+   else if(key==="%")value=formatNumber(evaluateExpression(value)/100);
+   else if(key==="x²")value="("+value+")^2";
+   else if(key==="√")value+="sqrt(";
+   else if(["sin","cos","tan","log","ln"].includes(key))value+=key+"(";
+   else value+=key;
+  }catch(err){value="Қате";console.warn(err)}
+  display.value=value;
+ };
+ display.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+   try{display.value=formatNumber(evaluateExpression(display.value))}
+   catch{display.value="Қате"}
+  }
+ });
+}
+setupKeypad("simple");
+setupKeypad("scientific");
+
+/* ФИЗИКАЛЫҚ КАЛЬКУЛЯТОР */
+const physicsFormulas=[
+ {name:"F = ma",fields:[["m","Масса, кг"],["a","Үдеу, м/с²"]],unit:"Н",calc:v=>v.m*v.a},
+ {name:"F = mg",fields:[["m","Масса, кг"],["g","g, м/с²"]],unit:"Н",calc:v=>v.m*v.g},
+ {name:"F = Gm₁m₂/r²",fields:[["m1","m₁, кг"],["m2","m₂, кг"],["r","r, м"]],unit:"Н",calc:v=>G*v.m1*v.m2/(v.r*v.r)},
+ {name:"v = s/t",fields:[["s","Жол, м"],["t","Уақыт, с"]],unit:"м/с",calc:v=>v.s/v.t},
+ {name:"ρ = m/V",fields:[["m","Масса, кг"],["V","Көлем, м³"]],unit:"кг/м³",calc:v=>v.m/v.V},
+ {name:"A = Fs",fields:[["F","Күш, Н"],["s","Орын ауыстыру, м"]],unit:"Дж",calc:v=>v.F*v.s},
+ {name:"Eₖ = mv²/2",fields:[["m","Масса, кг"],["v","Жылдамдық, м/с"]],unit:"Дж",calc:v=>v.m*v.v*v.v/2}
+];
+const physBody=calcs.physics.querySelector(".calc-body");
+physBody.innerHTML=`
+ <select id="physicsSelect">${physicsFormulas.map((f,i)=>
+ `<option value="${i}">${f.name}</option>`).join("")}</select>
+ <div id="physicsFields"></div>
+ <button class="action primary" id="physicsCalculate" style="width:100%;font-size:12px">= Есептеу</button>
+ <div class="calc-result" id="physicsOutput">Формуланы таңдап, мәндерді енгіз.</div>`;
+function showPhysicsFields(){
+ const f=physicsFormulas[Number($("physicsSelect").value)];
+ $("physicsFields").innerHTML=f.fields.map(([key,label])=>`
+  <div class="calc-field"><label>${label}</label>
+   <input type="number" step="any" data-variable="${key}"
+   ${key==="g"?'value="9.8"':""} placeholder="Мәнін енгіз"></div>`).join("");
+ $("physicsOutput").textContent="Мәндерді енгізіп, есепте.";
+}
+$("physicsSelect").onchange=showPhysicsFields;
+$("physicsCalculate").onclick=()=>{
+ const f=physicsFormulas[Number($("physicsSelect").value)];
+ const values={};
+ for(const input of $("physicsFields").querySelectorAll("input")){
+  if(input.value.trim()===""){ $("physicsOutput").textContent="Барлық мәнді енгіз.";return}
+  values[input.dataset.variable]=Number(input.value);
+ }
+ if(Object.values(values).some(v=>!Number.isFinite(v))||
+  ["r","t","V"].some(k=>values[k]!==undefined&&values[k]<=0)||
+  ["m","m1","m2"].some(k=>values[k]!==undefined&&values[k]<0)){
+  $("physicsOutput").textContent="Мәндерді дұрыс енгіз.";return;
+ }
+ const result=f.calc(values);
+ $("physicsOutput").textContent="Жауабы: "+formatNumber(result)+" "+f.unit;
+};
+showPhysicsFields();
+
+/* ИНТЕРАКТИВТІ СЫЗУ ТАҚТАСЫ */
+(function(){
+ const board=$("board"),canvas=$("drawing"),ctx=canvas.getContext("2d");
+ let strokes=[],active=null,drawing=false;
+ let color="#182e44",size=5,eraser=false;
+ function redraw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle="white";ctx.fillRect(0,0,w,h);
+  for(const stroke of strokes){
+   if(!stroke.points.length)continue;
+   ctx.strokeStyle=stroke.color;ctx.fillStyle=stroke.color;
+   ctx.lineWidth=stroke.size;ctx.lineCap="round";ctx.lineJoin="round";
+   if(stroke.points.length===1){
+    const p=stroke.points[0];
+    ctx.beginPath();ctx.arc(p.x*w,p.y*h,stroke.size/2,0,Math.PI*2);ctx.fill();
+   }else{
+    ctx.beginPath();
+    stroke.points.forEach((p,i)=>{
+     if(i===0)ctx.moveTo(p.x*w,p.y*h);
+     else ctx.lineTo(p.x*w,p.y*h);
+    });
+    ctx.stroke();
+   }
+  }
+ }
+ function resize(){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(canvas.clientWidth*dpr));
+  canvas.height=Math.max(1,Math.round(canvas.clientHeight*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);redraw();
+ }
+ function point(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),
+   y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};
+ }
+ canvas.onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  drawing=true;canvas.setPointerCapture(e.pointerId);
+  active={color:eraser?"white":color,size:eraser?size*5:size,points:[point(e)]};
+  strokes.push(active);redraw();
+ };
+ canvas.onpointermove=e=>{
+  if(!drawing||!active)return;
+  active.points.push(point(e));redraw();
+ };
+ const finish=()=>{drawing=false;active=null};
+ canvas.onpointerup=finish;
+ canvas.onpointercancel=finish;
+ canvas.onlostpointercapture=finish;
+ $("openBoard").onclick=()=>{
+  board.classList.add("visible");document.body.classList.add("board-active");resize();
+ };
+ $("boardClose").onclick=()=>{
+  board.classList.remove("visible");document.body.classList.remove("board-active");
+ };
+ function tool(isEraser){
+  eraser=isEraser;
+  $("boardPen").classList.toggle("selected",!eraser);
+  $("boardEraser").classList.toggle("selected",eraser);
+ }
+ $("boardPen").onclick=()=>tool(false);
+ $("boardEraser").onclick=()=>tool(true);
+ document.querySelectorAll(".board-tools [data-color]").forEach(b=>{
+  b.onclick=()=>{
+   color=b.dataset.color;tool(false);
+   document.querySelectorAll(".board-tools [data-color]").forEach(x=>
+    x.classList.toggle("selected",x===b));
+  };
+ });
+ $("boardWidth").oninput=e=>size=Number(e.target.value);
+ $("boardUndo").onclick=()=>{strokes.pop();redraw()};
+ $("boardClear").onclick=()=>{
+  if(confirm("Тақтаны тазалау керек пе?")){strokes=[];redraw()}
+ };
+ $("boardSave").onclick=()=>{
+  redraw();
+  const a=document.createElement("a");
+  a.href=canvas.toDataURL("image/png");
+  a.download="PHYSICS-17-BY-AIARU.png";a.click();
+ };
+ window.addEventListener("resize",()=>{
+  if(board.classList.contains("visible"))resize();
+ });
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&board.classList.contains("visible"))$("boardClose").click();
+ });
+})();
+
+/* БАСТАУ */
+render();
+tick();
+</script>
+</body>
+</html>
+
+
